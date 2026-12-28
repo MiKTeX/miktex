@@ -1,6 +1,6 @@
 # MiKTeX Change Log
 
-## next
+## 26.12 - 2026-12-28
 
 ### Upgraded programs
 
