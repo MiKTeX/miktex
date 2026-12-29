@@ -63,6 +63,12 @@ else()
     set(env "arm64")
 endif()
 
+# ARM64 midl rejects /no_robust (MIDL2338). Robust stubs are the default there.
+set(midl_robust_args)
+if(NOT env STREQUAL "arm64")
+    list(APPEND midl_robust_args /no_robust)
+endif()
+
 file(MAKE_DIRECTORY ${core_binary_dir}/include)
 
 add_custom_command(
@@ -76,7 +82,7 @@ add_custom_command(
             /env ${env}
             /Oicf
             /h ${core_binary_dir}/include/miktexidl.h
-            /no_robust
+            ${midl_robust_args}
             ${core_source_dir}/include/miktexidl.idl
     DEPENDS
         ${core_source_dir}/include/miktexidl.idl
@@ -101,12 +107,42 @@ add_custom_command(
             /h ${core_binary_dir}/include/${sessionidl_h}
             /iid ${CMAKE_CURRENT_BINARY_DIR}/session_i.c
             /proxy ${CMAKE_CURRENT_BINARY_DIR}/session_p.c
-            /no_robust
+            ${midl_robust_args}
             ${CMAKE_CURRENT_BINARY_DIR}/${session_idl}
     DEPENDS
         ${CMAKE_CURRENT_BINARY_DIR}/${session_idl}
         ${core_source_dir}/include/miktexidl.idl
     VERBATIM
+)
+
+# Generate the type-library import header (tlh) in one serialized build step:
+# the sources #include it (MIKTEX_SESSION_TLH) instead of re-running #import
+# themselves. Every #import re-writes the generated header in the object
+# directory, and parallel compiles of translation units from the same source
+# directory race on that write (fatal error C1082: Permission denied).
+configure_file(
+    ${core_source_dir}/shared/session-tlh-import.cpp.in
+    ${CMAKE_CURRENT_BINARY_DIR}/session-tlh-import.cpp
+    @ONLY
+)
+
+add_custom_command(
+    OUTPUT
+        ${core_binary_dir}/include/${session_tlb_name}.tlh
+    COMMAND
+        ${CMAKE_CXX_COMPILER} /nologo /TP /EHsc /c
+            /I ${core_binary_dir}/include
+            /Fo${core_binary_dir}/include/session-tlh-import.obj
+            ${CMAKE_CURRENT_BINARY_DIR}/session-tlh-import.cpp
+    DEPENDS
+        ${core_binary_dir}/include/${session_tlb_name}.tlb
+        ${CMAKE_CURRENT_BINARY_DIR}/session-tlh-import.cpp
+    VERBATIM
+)
+
+list(APPEND
+    generated_core_com_sources
+    ${core_binary_dir}/include/${session_tlb_name}.tlh
 )
 
 add_custom_target(gen-core-com

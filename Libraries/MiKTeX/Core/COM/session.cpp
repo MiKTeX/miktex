@@ -35,7 +35,7 @@
 #include "Resource.h"
 
 #if defined(MIKTEX_WINDOWS) && USE_LOCAL_SERVER
-#  import MIKTEX_SESSION_TLB raw_interfaces_only
+#  include MIKTEX_SESSION_TLH
 #endif
 
 #include "COM/session.h"

@@ -22,5 +22,5 @@
 #pragma once
 
 #if defined(MIKTEX_WINDOWS) && USE_LOCAL_SERVER
-#  import "@mpm_tlb_name@.tlb" raw_interfaces_only
+#  include "@mpm_tlb_name@.tlh"
 #endif

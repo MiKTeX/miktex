@@ -54,6 +54,8 @@
 
 #define MIKTEX_SESSION_TLB "${session_tlb_name}.tlb"
 
+#define MIKTEX_SESSION_TLH <${session_tlb_name}.tlh>
+
 #define MIKTEX_SOURCE_DIR "${CMAKE_SOURCE_DIR}"
 #define MIKTEX_BINARY_DIR "${CMAKE_BINARY_DIR}"
 

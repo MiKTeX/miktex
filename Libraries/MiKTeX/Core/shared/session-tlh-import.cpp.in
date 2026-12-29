@@ -1,0 +1,16 @@
+/* session-tlh-import.cpp.in -- imports the session typelib once.
+
+   Copyright (C) 2026 MV25
+
+   This file is free software; the copyright holder gives
+   unlimited permission to copy and/or distribute it, with or
+   without modifications, as long as this notice is preserved. */
+
+// Compiled once as a build step (see shared/com.cmake) to generate the
+// type-library import header in a single, serialized step. The library
+// sources #include the generated header (MIKTEX_SESSION_TLH) instead of
+// re-running #import themselves: every #import re-writes the header in the
+// object directory, and concurrent compiles of the same source directory
+// race on that write (fatal error C1082: Permission denied).
+
+#import "@session_tlb_name@.tlb" raw_interfaces_only
